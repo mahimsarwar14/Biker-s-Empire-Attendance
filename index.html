@@ -778,12 +778,29 @@
     // ==================== FIREBASE INITIALIZATION ====================
     async function initCloud() {
       try {
-        if (typeof __firebase_config === 'undefined') {
+        // Connected to your "Biker's Empire attendance" Firebase project
+        const customFirebaseConfig = {
+          apiKey: "AIzaSyCWDGFnzj9uC8PORDM4bYMMRndGqF-mjac",
+          authDomain: "biker-s-empire-attendance.firebaseapp.com",
+          projectId: "biker-s-empire-attendance",
+          storageBucket: "biker-s-empire-attendance.firebasestorage.app",
+          messagingSenderId: "138763830602",
+          appId: "1:138763830602:web:052b0f1153df2330672db3",
+          measurementId: "G-RWT2ERCQSK"
+        };
+
+        let firebaseConfig = null;
+        if (typeof __firebase_config !== 'undefined') {
+          firebaseConfig = JSON.parse(__firebase_config);
+        } else if (customFirebaseConfig.apiKey && customFirebaseConfig.apiKey !== "PASTE_YOUR_API_KEY") {
+          firebaseConfig = customFirebaseConfig;
+        }
+
+        if (!firebaseConfig) {
           setSyncStatus('offline');
-          showToast('Cloud config not detected; running in local preview mode.', 'warning');
+          showToast('Cloud config not set; paste your Firebase keys in index.html to sync online.', 'warning');
           return;
         }
-        const firebaseConfig = JSON.parse(__firebase_config);
         app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
