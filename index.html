@@ -1,1671 +1,3343 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
   <meta charset="UTF-8" />
+
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>ShopTrack BD — Employee Attendance & Salary Management</title>
+
   <!-- Tailwind CSS -->
+
   <script src="https://cdn.tailwindcss.com"></script>
+
   <!-- Google Fonts: Inter & JetBrains Mono -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
   <!-- Lucide Icons -->
+
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <script>
+
     tailwind.config = {
+
       theme: {
+
         extend: {
+
           fontFamily: {
+
             sans: ['Inter', 'system-ui', 'sans-serif'],
+
             mono: ['JetBrains Mono', 'monospace'],
+
           },
+
           colors: {
+
             brand: {
+
               50: '#eef2ff',
+
               100: '#e0e7ff',
+
               500: '#6366f1',
+
               600: '#4f46e5',
+
               700: '#4338ca',
+
               900: '#312e81',
+
             }
+
           }
+
         }
+
       }
+
     };
+
   </script>
+
   <style>
+
     body {
+
       font-family: 'Inter', system-ui, sans-serif;
+
       background-color: #f8fafc;
+
       color: #0f172a;
+
       -webkit-tap-highlight-color: transparent;
+
     }
+
     .tabular-nums {
+
       font-variant-numeric: tabular-nums;
+
     }
+
     @media print {
+
       body * {
+
         visibility: hidden;
+
       }
+
       #printable-report, #printable-report * {
+
         visibility: visible;
+
       }
+
       #printable-report {
+
         position: absolute;
+
         left: 0;
+
         top: 0;
+
         width: 100%;
+
         background: white !important;
+
         padding: 20px;
+
       }
+
       .no-print {
+
         display: none !important;
+
       }
+
     }
+
     /* Custom subtle scrollbar */
+
     ::-webkit-scrollbar {
+
       width: 6px;
+
       height: 6px;
+
     }
+
     ::-webkit-scrollbar-track {
+
       background: transparent;
+
     }
+
     ::-webkit-scrollbar-thumb {
+
       background: #cbd5e1;
+
       border-radius: 9999px;
+
     }
+
     ::-webkit-scrollbar-thumb:hover {
+
       background: #94a3b8;
+
     }
+
   </style>
+
 </head>
+
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
+
+
   <!-- Toast Container -->
+
   <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
+
+
   <!-- Top Header -->
+
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+
       <!-- Brand -->
+
       <div class="flex items-center gap-3 min-w-0">
+
         <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+
           <i data-lucide="store" class="w-5 h-5"></i>
+
         </div>
+
         <div class="min-w-0">
+
           <h1 id="header-shop-name" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">ShopTrack BD</h1>
+
           <div class="flex items-center gap-2 text-xs text-slate-500">
+
             <span id="sync-badge" class="inline-flex items-center gap-1.5 font-medium text-amber-600">
+
               <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+
               <span id="sync-text">Connecting...</span>
+
             </span>
+
             <span class="hidden sm:inline text-slate-300">•</span>
+
             <span class="hidden sm:inline font-medium text-slate-500">Asia/Dhaka (BST)</span>
+
           </div>
+
         </div>
+
       </div>
+
+
 
       <!-- Live Clock (Center on Desktop) -->
+
       <div class="hidden md:flex items-center gap-3 px-4 py-1.5 rounded-xl bg-slate-900 text-white shadow-inner">
+
         <i data-lucide="clock" class="w-4 h-4 text-emerald-400"></i>
+
         <div class="flex items-baseline gap-2">
+
           <span id="clock-time-desktop" class="font-mono text-lg font-bold tracking-wider tabular-nums">--:--:-- --</span>
+
           <span id="clock-date-desktop" class="text-xs text-slate-300 font-medium">---</span>
+
         </div>
+
       </div>
+
+
 
       <!-- Surface Switcher -->
+
       <div class="flex items-center gap-2 shrink-0">
+
         <button id="btn-view-kiosk" onclick="switchSurface('kiosk')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+
           <i data-lucide="users" class="w-4 h-4"></i>
+
           <span>Kiosk</span>
+
         </button>
+
         <button id="btn-view-admin" onclick="switchSurface('admin')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+
           <i data-lucide="shield-check" class="w-4 h-4"></i>
+
           <span class="hidden sm:inline">Admin</span>
+
         </button>
+
       </div>
+
     </div>
+
+
 
     <!-- Mobile Live Clock Bar -->
+
     <div class="md:hidden bg-slate-900 text-white px-4 py-2 flex items-center justify-between text-xs">
+
       <div class="flex items-center gap-1.5 text-emerald-400 font-medium">
+
         <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+
         <span id="clock-source-mobile">BST Calibrated</span>
+
       </div>
+
       <div class="flex items-center gap-2">
+
         <span id="clock-date-mobile" class="text-slate-300">---</span>
+
         <span id="clock-time-mobile" class="font-mono text-sm font-bold tabular-nums">--:--:-- --</span>
+
       </div>
+
     </div>
+
   </header>
 
+
+
   <!-- Main Content -->
+
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
+
+
     <!-- ==================== EMPLOYEE KIOSK VIEW ==================== -->
+
     <section id="surface-kiosk" class="space-y-6">
+
       <!-- Kiosk Banner -->
+
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+
         <div>
+
           <h2 class="text-xl font-bold text-slate-900">Employee Attendance Kiosk</h2>
+
           <p class="text-sm text-slate-500 mt-0.5">Tap your name to Check In, Start/End Break (50–70 min allowance), or Check Out.</p>
+
         </div>
+
         <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Working: <span id="kiosk-count-working">0</span>
+
           </span>
+
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+
             <span class="w-2 h-2 rounded-full bg-amber-500"></span> On Break: <span id="kiosk-count-break">0</span>
+
           </span>
+
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+
             Total Staff: <span id="kiosk-count-total">0</span>
+
           </span>
+
         </div>
+
       </div>
+
+
 
       <!-- Employee Grid -->
+
       <div id="kiosk-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+
         <!-- Populated dynamically -->
+
       </div>
+
+
 
       <!-- Empty State -->
+
       <div id="kiosk-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
+
         <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+
           <i data-lucide="user-plus" class="w-7 h-7"></i>
+
         </div>
+
         <h3 class="text-lg font-bold text-slate-900">No employees added yet</h3>
+
         <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Open the Admin Panel (default PIN: <span class="font-mono font-bold text-slate-700">1234</span>) to add your staff members, shifts, and monthly salaries.</p>
+
         <button onclick="switchSurface('admin')" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+
           <i data-lucide="lock" class="w-4 h-4"></i> Open Admin Panel
+
         </button>
+
       </div>
+
     </section>
+
+
 
     <!-- ==================== ADMIN LOCK SCREEN ==================== -->
+
     <section id="surface-admin-lock" class="hidden max-w-md mx-auto py-8 sm:py-16">
+
       <div class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8 text-center">
+
         <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+
           <i data-lucide="shield-lock" class="w-7 h-7"></i>
+
         </div>
+
         <h2 class="text-2xl font-bold text-slate-900">Admin Panel Locked</h2>
+
         <p class="text-sm text-slate-500 mt-1">Enter your Admin PIN to manage staff, advances, and reports.</p>
+
         <p class="text-xs text-slate-400 mt-2">Default PIN: <span class="font-mono font-semibold text-slate-600">1234</span></p>
 
+
+
         <form onsubmit="handleAdminUnlock(event)" class="mt-6 space-y-4">
+
           <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
+
             class="w-full text-center font-mono text-2xl tracking-[0.5em] px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" autocomplete="off" required />
+
           <div id="admin-pin-error" class="hidden text-sm font-medium text-rose-600"></div>
+
           <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm transition flex items-center justify-center gap-2">
+
             <i data-lucide="unlock" class="w-4 h-4"></i> Unlock Admin Panel
+
           </button>
+
           <button type="button" onclick="switchSurface('kiosk')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+
             Back to Employee Kiosk
+
           </button>
+
         </form>
+
       </div>
+
     </section>
+
+
 
     <!-- ==================== ADMIN PANEL ==================== -->
+
     <section id="surface-admin" class="hidden space-y-6">
+
       <!-- Admin Top Bar -->
+
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+
         <div class="flex items-center gap-3">
+
           <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+
             <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+
           </div>
+
           <div>
+
             <h2 class="text-lg font-bold text-slate-900">Admin Dashboard</h2>
+
             <p class="text-xs text-slate-500">Full access to employees, salary advances, reports &amp; settings</p>
+
           </div>
+
         </div>
+
         <div class="flex flex-wrap items-center gap-2">
+
           <button onclick="lockAdminPanel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold border border-rose-200 transition">
+
             <i data-lucide="lock" class="w-4 h-4"></i> Lock Admin
+
           </button>
+
         </div>
+
       </div>
+
+
 
       <!-- Admin Tabs -->
+
       <div class="flex overflow-x-auto gap-2 pb-1 no-print">
+
         <button onclick="switchAdminTab('employees')" id="tab-btn-employees" class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm">
+
           <i data-lucide="users" class="w-4 h-4"></i> Employees
+
         </button>
+
         <button onclick="switchAdminTab('advances')" id="tab-btn-advances" class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+
           <i data-lucide="banknote" class="w-4 h-4"></i> Salary Advances
+
         </button>
+
         <button onclick="switchAdminTab('reports')" id="tab-btn-reports" class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+
           <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Monthly Reports
+
         </button>
+
         <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+
           <i data-lucide="settings" class="w-4 h-4"></i> Settings &amp; Reset
+
         </button>
+
       </div>
+
+
 
       <!-- Tab: Employees -->
+
       <div id="admin-tab-employees" class="space-y-4">
+
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+
           <h3 class="text-base font-bold text-slate-900">Manage Employees</h3>
+
           <button onclick="openEmployeeModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+
             <i data-lucide="user-plus" class="w-4 h-4"></i> Add Employee
+
           </button>
+
         </div>
+
+
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
           <div class="overflow-x-auto">
+
             <table class="w-full text-left text-sm">
+
               <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+
                 <tr>
+
                   <th class="px-5 py-3.5">Employee</th>
+
                   <th class="px-5 py-3.5">Shift (BST)</th>
+
                   <th class="px-5 py-3.5">Req. Hrs/Day</th>
+
                   <th class="px-5 py-3.5">Monthly Salary</th>
+
                   <th class="px-5 py-3.5">Payment Option</th>
+
                   <th class="px-5 py-3.5 text-right">Actions</th>
+
                 </tr>
+
               </thead>
+
               <tbody id="admin-employees-tbody" class="divide-y divide-slate-100">
+
                 <!-- Populated dynamically -->
+
               </tbody>
+
             </table>
+
           </div>
+
           <div id="admin-employees-empty" class="hidden p-10 text-center text-sm text-slate-500">
+
             No employees found. Click <strong>Add Employee</strong> to get started.
+
           </div>
+
         </div>
+
       </div>
+
+
 
       <!-- Tab: Salary Advances -->
+
       <div id="admin-tab-advances" class="hidden space-y-5">
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
           <!-- Form -->
+
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+
             <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+
               <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i> Record Advance / Cashout
+
             </h3>
+
             <form onsubmit="handleAddAdvance(event)" class="space-y-4">
+
               <div>
+
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Employee</label>
+
                 <select id="adv-employee" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none bg-white"></select>
+
               </div>
+
               <div>
+
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (৳ BDT)</label>
+
                 <input id="adv-amount" type="number" min="1" step="1" required placeholder="e.g. 2000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+
               </div>
+
               <div>
+
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+
                 <input id="adv-date" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+
               </div>
+
               <div>
+
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Note (Optional)</label>
+
                 <input id="adv-note" type="text" placeholder="e.g. Personal cashout" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+
               </div>
+
               <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+
                 Save Advance Deduction
+
               </button>
+
             </form>
+
           </div>
+
+
 
           <!-- List -->
+
           <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
             <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+
               <h3 class="text-base font-bold text-slate-900">Recorded Advances</h3>
+
               <span id="adv-total-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Total: ৳0</span>
+
             </div>
+
             <div class="overflow-x-auto">
+
               <table class="w-full text-left text-sm">
+
                 <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+
                   <tr>
+
                     <th class="px-4 py-3">Date</th>
+
                     <th class="px-4 py-3">Employee</th>
+
                     <th class="px-4 py-3">Note</th>
+
                     <th class="px-4 py-3 text-right">Amount</th>
+
                     <th class="px-4 py-3 text-right">Action</th>
+
                   </tr>
+
                 </thead>
+
                 <tbody id="admin-advances-tbody" class="divide-y divide-slate-100"></tbody>
+
               </table>
+
             </div>
+
             <div id="admin-advances-empty" class="hidden p-10 text-center text-sm text-slate-500">
+
               No salary advances recorded yet.
+
             </div>
+
           </div>
+
         </div>
+
       </div>
+
+
 
       <!-- Tab: Monthly Reports -->
+
       <div id="admin-tab-reports" class="hidden space-y-5">
+
         <!-- Controls -->
+
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+
           <div class="flex flex-wrap items-center gap-3">
+
             <div>
+
               <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Month &amp; Year</label>
+
               <input id="report-month-input" type="month" onchange="renderReports()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:border-indigo-500 outline-none" />
+
             </div>
+
             <div>
+
               <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Employee Filter</label>
+
               <select id="report-emp-filter" onchange="renderReports()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:border-indigo-500 outline-none bg-white">
+
                 <option value="all">All Employees (Summary)</option>
+
               </select>
+
             </div>
+
           </div>
+
           <div class="flex items-center gap-2">
+
             <button onclick="exportReportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+
               <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+
             </button>
+
             <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">
+
               <i data-lucide="printer" class="w-4 h-4"></i> Print
+
             </button>
+
           </div>
+
         </div>
+
+
 
         <!-- Printable Report Container -->
+
         <div id="printable-report" class="space-y-5">
+
           <!-- Report Header (visible in print & UI) -->
+
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
+
               <div>
+
                 <h3 id="report-title" class="text-lg font-bold text-slate-900">Monthly Salary &amp; Attendance Report</h3>
+
                 <p id="report-subtitle" class="text-xs text-slate-500 mt-0.5">Calculated using Asia/Dhaka (BST) • No Overtime Pay • Late 1:1 Make-Up • Break Allowance: 50–70 min</p>
+
               </div>
+
               <span id="report-period-badge" class="inline-flex self-start px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200"></span>
+
             </div>
+
+
 
             <!-- Summary Table -->
+
             <div class="overflow-x-auto">
+
               <table class="w-full text-left text-xs sm:text-sm">
+
                 <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+
                   <tr>
+
                     <th class="px-3 py-3">Employee</th>
+
                     <th class="px-3 py-3 text-right">Base Salary</th>
+
                     <th class="px-3 py-3 text-center">Present</th>
+
                     <th class="px-3 py-3 text-center">Late (m)</th>
+
                     <th class="px-3 py-3 text-center">Made-Up (m)</th>
+
                     <th class="px-3 py-3 text-center">Net Late (m)</th>
+
                     <th class="px-3 py-3 text-center">Excess Brk (m)</th>
+
                     <th class="px-3 py-3 text-right">Deduction</th>
+
                     <th class="px-3 py-3 text-right">Advances</th>
+
                     <th class="px-3 py-3 text-right">Net Payable</th>
+
                   </tr>
+
                 </thead>
+
                 <tbody id="report-summary-tbody" class="divide-y divide-slate-100"></tbody>
+
               </table>
+
             </div>
+
           </div>
 
+
+
           <!-- Individual Employee Detailed Logs -->
+
           <div id="report-details-container" class="space-y-5"></div>
+
         </div>
+
       </div>
+
+
 
       <!-- Tab: Settings & Reset -->
+
       <div id="admin-tab-settings" class="hidden space-y-5 max-w-2xl">
+
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+
           <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+
             <i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i> Shop &amp; Security Settings
+
           </h3>
+
           <form onsubmit="handleSaveSettings(event)" class="space-y-4">
+
             <div>
+
               <label class="block text-xs font-semibold text-slate-600 mb-1">Shop Name</label>
+
               <input id="set-shop-name" type="text" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none" />
+
             </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
               <div>
+
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Admin PIN</label>
+
                 <input id="set-admin-pin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Leave blank to keep current" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-indigo-500 outline-none" />
+
               </div>
+
               <div>
+
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Standard Days / Month (for rate calc)</label>
+
                 <input id="set-std-days" type="number" min="1" max="31" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none" />
+
               </div>
+
             </div>
+
             <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">
+
               Save Settings
+
             </button>
+
           </form>
+
         </div>
 
+
+
         <!-- Danger Zone: Reset App by PIN -->
+
         <div class="bg-rose-50 rounded-2xl border border-rose-200 p-6 space-y-3">
+
           <h3 class="text-base font-bold text-rose-800 flex items-center gap-2">
+
             <i data-lucide="alert-triangle" class="w-5 h-5"></i> Danger Zone: Reset All App Data
+
           </h3>
+
           <p class="text-sm text-rose-700">This will permanently delete all employees, attendance logs, breaks, and salary advances from the cloud. Requires your Admin PIN and typing <span class="font-mono font-bold">RESET</span>.</p>
+
           <button onclick="openResetModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+
             <i data-lucide="trash-2" class="w-4 h-4"></i> Reset App by PIN
+
           </button>
+
         </div>
+
       </div>
+
     </section>
+
   </main>
+
+
 
   <!-- ==================== MODALS ==================== -->
 
+
+
   <!-- Employee Kiosk Action Modal -->
+
   <div id="modal-kiosk-action" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+
       <div class="p-6 border-b border-slate-100 flex items-start justify-between gap-3">
+
         <div>
+
           <span id="ka-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-2"></span>
+
           <h3 id="ka-emp-name" class="text-xl font-bold text-slate-900">Employee Name</h3>
+
           <p id="ka-emp-shift" class="text-xs text-slate-500 mt-0.5 font-medium"></p>
+
         </div>
+
         <button onclick="closeModal('modal-kiosk-action')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition">
+
           <i data-lucide="x" class="w-5 h-5"></i>
+
         </button>
+
       </div>
+
       <div class="p-6 space-y-5">
+
         <!-- Today's live stats -->
+
         <div class="grid grid-cols-2 gap-3">
+
           <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+
             <div class="text-[11px] font-semibold text-slate-500 uppercase">Worked Today</div>
+
             <div id="ka-worked-live" class="font-mono text-lg font-bold text-slate-900 mt-0.5 tabular-nums">00:00:00</div>
+
           </div>
+
           <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+
             <div class="text-[11px] font-semibold text-slate-500 uppercase">Break (50–70m)</div>
+
             <div id="ka-break-live" class="font-mono text-lg font-bold text-slate-900 mt-0.5 tabular-nums">00:00:00</div>
+
           </div>
+
         </div>
+
+
 
         <div id="ka-info-note" class="text-xs text-slate-500 bg-indigo-50/60 border border-indigo-100 rounded-xl p-3"></div>
 
+
+
         <!-- Action Buttons -->
+
         <div id="ka-buttons" class="grid grid-cols-1 gap-3"></div>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- Add/Edit Employee Modal -->
+
   <div id="modal-employee" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+
     <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden">
+
       <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+
         <h3 id="emp-modal-title" class="text-lg font-bold text-slate-900">Add Employee</h3>
+
         <button onclick="closeModal('modal-employee')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100">
+
           <i data-lucide="x" class="w-5 h-5"></i>
+
         </button>
+
       </div>
+
       <form onsubmit="handleSaveEmployee(event)" class="p-5 space-y-4">
+
         <input id="emp-id" type="hidden" />
+
         <div>
+
           <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+
           <input id="emp-name" type="text" required placeholder="e.g. Rahim Uddin" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none" />
+
         </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
           <div>
+
             <label class="block text-xs font-semibold text-slate-600 mb-1">Monthly Salary (৳ BDT)</label>
+
             <input id="emp-salary" type="number" min="0" step="100" required placeholder="e.g. 15000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none" />
+
           </div>
+
           <div>
+
             <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Option</label>
+
             <select id="emp-payment" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-indigo-500 outline-none">
+
               <option value="Cash">Cash</option>
+
               <option value="bKash">bKash</option>
+
               <option value="Nagad">Nagad</option>
+
               <option value="Bank Transfer">Bank Transfer</option>
+
             </select>
+
           </div>
+
         </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
           <!-- Shift Start (12-hour AM/PM) -->
+
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+
             <label class="block text-xs font-semibold text-slate-600 mb-2">Shift Start (BST - AM/PM)</label>
+
             <div class="flex items-center gap-1.5">
+
               <select id="emp-shift-start-hr" onchange="autoCalcReqHours()" class="flex-1 px-2 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white focus:border-indigo-500 outline-none">
+
                 <option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option>
+
                 <option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option>
+
                 <option value="9">09</option><option value="10" selected>10</option><option value="11">11</option><option value="12">12</option>
+
               </select>
+
               <span class="font-bold text-slate-400">:</span>
+
               <select id="emp-shift-start-min" onchange="autoCalcReqHours()" class="flex-1 px-2 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white focus:border-indigo-500 outline-none">
+
                 <option value="00" selected>00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option>
+
                 <option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option>
+
                 <option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option>
+
               </select>
+
               <select id="emp-shift-start-ampm" onchange="autoCalcReqHours()" class="w-16 px-2 py-2 rounded-lg border border-slate-300 text-sm font-bold bg-indigo-50 text-indigo-700 focus:border-indigo-500 outline-none">
+
                 <option value="AM" selected>AM</option>
+
                 <option value="PM">PM</option>
+
               </select>
+
             </div>
+
           </div>
+
+
 
           <!-- Shift End (12-hour AM/PM) -->
+
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+
             <label class="block text-xs font-semibold text-slate-600 mb-2">Shift End (BST - AM/PM)</label>
+
             <div class="flex items-center gap-1.5">
+
               <select id="emp-shift-end-hr" onchange="autoCalcReqHours()" class="flex-1 px-2 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white focus:border-indigo-500 outline-none">
+
                 <option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option>
+
                 <option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8" selected>08</option>
+
                 <option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option>
+
               </select>
+
               <span class="font-bold text-slate-400">:</span>
+
               <select id="emp-shift-end-min" onchange="autoCalcReqHours()" class="flex-1 px-2 py-2 rounded-lg border border-slate-300 text-sm font-semibold bg-white focus:border-indigo-500 outline-none">
+
                 <option value="00" selected>00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option>
+
                 <option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option>
+
                 <option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option>
+
               </select>
+
               <select id="emp-shift-end-ampm" onchange="autoCalcReqHours()" class="w-16 px-2 py-2 rounded-lg border border-slate-300 text-sm font-bold bg-indigo-50 text-indigo-700 focus:border-indigo-500 outline-none">
+
                 <option value="AM">AM</option>
+
                 <option value="PM" selected>PM</option>
+
               </select>
+
             </div>
+
           </div>
+
         </div>
+
         <div>
+
           <label class="block text-xs font-semibold text-slate-600 mb-1">Daily Required Working Hours <span class="text-slate-400 font-normal">(auto-calc minus 1 hr break)</span></label>
+
           <input id="emp-req-hours" type="number" step="0.5" min="1" max="16" required value="9" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none" />
+
         </div>
+
         <div class="flex justify-end gap-2 pt-2">
+
           <button type="button" onclick="closeModal('modal-employee')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Save Employee</button>
+
         </div>
+
       </form>
+
     </div>
+
   </div>
+
+
 
   <!-- Confirm Delete Employee Modal -->
+
   <div id="modal-confirm-delete" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+
     <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+
       <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+
         <i data-lucide="trash-2" class="w-6 h-6"></i>
+
       </div>
+
       <div>
+
         <h3 class="text-lg font-bold text-slate-900">Remove Employee?</h3>
+
         <p id="del-emp-desc" class="text-sm text-slate-500 mt-1">Are you sure you want to remove this employee?</p>
+
       </div>
+
       <div class="flex gap-2 justify-center pt-2">
+
         <button onclick="closeModal('modal-confirm-delete')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+
         <button id="btn-confirm-delete-emp" onclick="confirmDeleteEmployee()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Remove</button>
+
       </div>
+
     </div>
+
   </div>
+
+
 
   <!-- Reset App Modal -->
+
   <div id="modal-reset-app" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4">
+
       <div class="flex items-center gap-3 text-rose-700">
+
         <div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
+
           <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+
         </div>
+
         <div>
+
           <h3 class="text-lg font-bold text-slate-900">Reset All App Data</h3>
+
           <p class="text-xs text-slate-500">This action cannot be undone.</p>
+
         </div>
+
       </div>
+
       <form onsubmit="handleResetApp(event)" class="space-y-3">
+
         <div>
+
           <label class="block text-xs font-semibold text-slate-600 mb-1">Confirm Admin PIN</label>
+
           <input id="reset-pin-input" type="password" inputmode="numeric" required placeholder="Enter Admin PIN" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-rose-500 outline-none" />
+
         </div>
+
         <div>
+
           <label class="block text-xs font-semibold text-slate-600 mb-1">Type <span class="font-mono font-bold text-rose-600">RESET</span> to confirm</label>
+
           <input id="reset-text-input" type="text" required placeholder="RESET" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:border-rose-500 outline-none" />
+
         </div>
+
         <div class="flex gap-2 pt-2">
+
           <button type="button" onclick="closeModal('modal-reset-app')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Wipe Everything</button>
+
         </div>
+
       </form>
+
     </div>
+
   </div>
 
+
+
   <!-- Firebase + App Logic -->
+
   <script type="module">
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+
+
     // ==================== STATE ====================
+
     const TZ = 'Asia/Dhaka';
+
     const BREAK_MAX_ALLOWANCE_MIN = 70; // 1 hour +- 10 min => max 70 min
+
     let timeOffsetMs = 0;
+
     let timeSourceLabel = 'BST Local';
 
+
+
     let app, auth, db, currentUser = null;
+
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'shoptrack-bd-default';
 
+
+
     let state = {
+
       employees: [],
+
       attendance: [],
+
       advances: [],
+
       settings: {
+
         shopName: 'ShopTrack BD',
+
         adminPin: '1234',
+
         standardDays: 30
+
       }
+
     };
+
+
 
     let currentSurface = 'kiosk'; // 'kiosk' | 'admin'
+
     let adminUnlocked = false;
+
     let currentAdminTab = 'employees';
+
     let activeKioskEmpId = null;
+
     let pendingDeleteEmpId = null;
 
+
+
     // ==================== INTERNET TIME CALIBRATION ====================
+
     async function calibrateInternetTime() {
+
       const sources = [
+
         async () => {
+
           const res = await fetch('https://timeapi.io/api/time/current/zone?timeZone=Asia/Dhaka', { cache: 'no-store' });
+
           if (!res.ok) throw new Error('timeapi failed');
+
           const data = await res.json();
+
           // data.dateTime is ISO local time in Asia/Dhaka e.g. 2026-12-17T06:08:00.123456
+
           return new Date(data.dateTime + '+06:00').getTime();
+
         },
+
         async () => {
+
           const res = await fetch('https://worldtimeapi.org/api/timezone/Asia/Dhaka', { cache: 'no-store' });
+
           if (!res.ok) throw new Error('worldtimeapi failed');
+
           const data = await res.json();
+
           return new Date(data.datetime).getTime();
+
         }
+
       ];
 
+
+
       for (const fn of sources) {
+
         try {
+
           const serverMs = await fn();
+
           if (serverMs && !isNaN(serverMs)) {
+
             timeOffsetMs = serverMs - Date.now();
+
             timeSourceLabel = 'Internet Calibrated';
+
             const el = document.getElementById('clock-source-mobile');
+
             if (el) el.textContent = 'BST Internet Synced';
+
             return;
+
           }
+
         } catch (e) {
+
           // try next fallback
+
         }
+
       }
+
       timeSourceLabel = 'BST Device Sync';
+
     }
+
+
 
     function nowMs() {
+
       return Date.now() + timeOffsetMs;
+
     }
+
+
 
     function getBSTParts(ms = nowMs()) {
+
       const d = new Date(ms);
+
       const dateStr = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+
       const time24 = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(d);
+
       const time12 = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(d);
+
       const niceDate = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(d);
+
       const [h, m, s] = time24.split(':').map(Number);
+
       return { dateStr, monthStr: dateStr.slice(0, 7), time24, time12, niceDate, minsSinceMidnight: h * 60 + m + s / 60 };
+
     }
+
+
 
     function formatTime12FromHM(hm) {
+
       if (!hm) return '--:--';
+
       const [h, m] = hm.split(':').map(Number);
+
       const period = h >= 12 ? 'PM' : 'AM';
+
       const h12 = h % 12 || 12;
+
       return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+
     }
+
+
 
     function formatTime12FromMs(ms) {
+
       if (!ms) return '—';
+
       return new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(ms));
+
     }
+
+
 
     function formatDurationHMS(totalSeconds) {
+
       const s = Math.max(0, Math.floor(totalSeconds));
+
       const hh = Math.floor(s / 3600);
+
       const mm = Math.floor((s % 3600) / 60);
+
       const ss = s % 60;
+
       return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+
     }
+
+
 
     function formatMinutesToHM(mins) {
+
       const m = Math.max(0, Math.round(mins));
+
       const hh = Math.floor(m / 60);
+
       const mm = m % 60;
+
       return `${hh}h ${String(mm).padStart(2, '0')}m`;
+
     }
+
+
 
     function hmToMins(hm) {
+
       if (!hm) return 0;
+
       const [h, m] = hm.split(':').map(Number);
+
       return h * 60 + m;
+
     }
+
+
 
     function formatBDT(amount) {
+
       return '৳' + Math.round(amount || 0).toLocaleString('en-BD');
+
     }
+
+
 
     // ==================== TOAST NOTIFICATIONS ====================
+
     function showToast(message, type = 'info') {
+
       const container = document.getElementById('toast-container');
+
       const colors = {
+
         success: 'bg-emerald-600 text-white',
+
         error: 'bg-rose-600 text-white',
+
         warning: 'bg-amber-500 text-white',
+
         info: 'bg-slate-900 text-white'
+
       };
+
       const icons = {
+
         success: 'check-circle-2',
+
         error: 'alert-circle',
+
         warning: 'alert-triangle',
+
         info: 'info'
+
       };
+
       const el = document.createElement('div');
+
       el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+
       el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+
       container.appendChild(el);
+
       lucide.createIcons();
+
       requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+
       setTimeout(() => {
+
         el.classList.add('opacity-0', 'translate-y-2');
+
         setTimeout(() => el.remove(), 300);
+
       }, 3200);
+
     }
+
+
 
     // ==================== SYNC BADGE ====================
+
     function setSyncStatus(status) {
+
       const badge = document.getElementById('sync-badge');
+
       const dot = document.getElementById('sync-dot');
+
       const text = document.getElementById('sync-text');
+
       if (status === 'synced') {
+
         badge.className = 'inline-flex items-center gap-1.5 font-medium text-emerald-600';
+
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+
         text.textContent = 'Online / Synced';
+
       } else if (status === 'syncing') {
+
         badge.className = 'inline-flex items-center gap-1.5 font-medium text-indigo-600';
+
         dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
+
         text.textContent = 'Syncing...';
+
       } else {
+
         badge.className = 'inline-flex items-center gap-1.5 font-medium text-rose-600';
+
         dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+
         text.textContent = 'Offline Mode';
+
       }
+
     }
+
+
 
     // ==================== FIREBASE INITIALIZATION ====================
+
     async function initCloud() {
+
       try {
+
         // Connected to your "Biker's Empire attendance" Firebase project
+
         const customFirebaseConfig = {
+
           apiKey: "AIzaSyCWDGFnzj9uC8PORDM4bYMMRndGqF-mjac",
+
           authDomain: "biker-s-empire-attendance.firebaseapp.com",
+
           projectId: "biker-s-empire-attendance",
+
           storageBucket: "biker-s-empire-attendance.firebasestorage.app",
+
           messagingSenderId: "138763830602",
+
           appId: "1:138763830602:web:052b0f1153df2330672db3",
+
           measurementId: "G-RWT2ERCQSK"
+
         };
+
+
 
         let firebaseConfig = null;
+
         if (typeof __firebase_config !== 'undefined') {
+
           firebaseConfig = JSON.parse(__firebase_config);
+
         } else if (customFirebaseConfig.apiKey && customFirebaseConfig.apiKey !== "PASTE_YOUR_API_KEY") {
+
           firebaseConfig = customFirebaseConfig;
+
         }
+
+
 
         if (!firebaseConfig) {
+
           setSyncStatus('offline');
+
           showToast('Cloud config not set; paste your Firebase keys in index.html to sync online.', 'warning');
+
           return;
+
         }
+
         app = initializeApp(firebaseConfig);
+
         auth = getAuth(app);
+
         db = getFirestore(app);
 
+
+
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+
           await signInWithCustomToken(auth, __initial_auth_token);
+
         } else {
+
           await signInAnonymously(auth);
+
         }
+
         currentUser = auth.currentUser;
+
         if (!currentUser) throw new Error('Auth failed');
 
+
+
         attachListeners();
+
         setSyncStatus('synced');
+
       } catch (err) {
+
         console.error('Firebase init error:', err);
+
         setSyncStatus('offline');
-        showToast('Could not connect to cloud sync.', 'error');
+
+        const reason = err?.code || err?.message || 'Unknown error';
+
+        showToast(`Cloud error: ${reason}`, 'error');
+
       }
+
     }
+
+
 
     function pubCol(name) {
+
       return collection(db, 'artifacts', appId, 'public', 'data', name);
+
     }
+
     function pubDoc(name, id) {
+
       return doc(db, 'artifacts', appId, 'public', 'data', name, id);
+
     }
+
+
 
     function attachListeners() {
+
       if (!currentUser) return;
 
+
+
       onSnapshot(pubCol('employees'), (snap) => {
+
         state.employees = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
         renderAll();
+
         setSyncStatus('synced');
+
       }, (err) => { console.error(err); setSyncStatus('offline'); });
+
+
 
       onSnapshot(pubCol('attendance'), (snap) => {
+
         state.attendance = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
         renderAll();
+
         setSyncStatus('synced');
+
       }, (err) => { console.error(err); setSyncStatus('offline'); });
+
+
 
       onSnapshot(pubCol('advances'), (snap) => {
+
         state.advances = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
         renderAll();
+
         setSyncStatus('synced');
+
       }, (err) => { console.error(err); setSyncStatus('offline'); });
 
+
+
       onSnapshot(pubCol('settings'), (snap) => {
+
         const configDoc = snap.docs.find(d => d.id === 'config');
+
         if (configDoc) {
+
           state.settings = { ...state.settings, ...configDoc.data() };
+
           document.getElementById('header-shop-name').textContent = state.settings.shopName || 'ShopTrack BD';
+
         }
+
         renderSettingsForm();
+
       }, (err) => { console.error(err); });
+
     }
+
+
 
     async function cloudSet(colName, id, data) {
+
       if (!db || !currentUser) return;
+
       setSyncStatus('syncing');
+
       await setDoc(pubDoc(colName, id), data);
+
       setSyncStatus('synced');
+
     }
+
+
 
     async function cloudDelete(colName, id) {
+
       if (!db || !currentUser) return;
+
       setSyncStatus('syncing');
+
       await deleteDoc(pubDoc(colName, id));
+
       setSyncStatus('synced');
+
     }
+
+
 
     // ==================== CALCULATION ENGINE ====================
+
     function getTodayAttendance(empId) {
+
       const today = getBSTParts().dateStr;
+
       return state.attendance.find(a => a.employeeId === empId && a.date === today) || null;
+
     }
+
+
 
     function getSessionBreakMs(rec, currentMs = nowMs()) {
+
       if (!rec) return 0;
+
       let total = rec.breakTotalMs || 0;
+
       if (rec.status === 'on_break' && rec.breakStartMs) {
+
         total += Math.max(0, currentMs - rec.breakStartMs);
+
       }
+
       return total;
+
     }
+
+
 
     function getSessionWorkedMs(rec, currentMs = nowMs()) {
+
       if (!rec || !rec.checkInMs) return 0;
+
       const endMs = rec.checkOutMs ? rec.checkOutMs : currentMs;
+
       const grossMs = Math.max(0, endMs - rec.checkInMs);
+
       const breakMs = getSessionBreakMs(rec, currentMs);
+
       return Math.max(0, grossMs - breakMs);
+
     }
+
+
 
     function computeDailyMetrics(emp, rec) {
+
       if (!rec || !rec.checkInMs) {
+
         return { lateMins: 0, extraMins: 0, madeUpMins: 0, netLateMins: 0, breakMins: 0, excessBreakMins: 0, workedMins: 0 };
+
       }
+
       const inParts = getBSTParts(rec.checkInMs);
+
       const shiftStartMins = hmToMins(emp.shiftStart || '10:00');
+
       const shiftEndMins = hmToMins(emp.shiftEnd || '20:00');
 
+
+
       const lateMins = Math.max(0, Math.round(inParts.minsSinceMidnight - shiftStartMins));
+
       let extraMins = 0;
+
       if (rec.checkOutMs) {
+
         const outParts = getBSTParts(rec.checkOutMs);
+
         extraMins = Math.max(0, Math.round(outParts.minsSinceMidnight - shiftEndMins));
+
       }
+
       const madeUpMins = Math.min(lateMins, extraMins);
+
       const netLateMins = Math.max(0, lateMins - madeUpMins);
 
+
+
       const breakMins = Math.round(getSessionBreakMs(rec) / 60000);
+
       const excessBreakMins = Math.max(0, breakMins - BREAK_MAX_ALLOWANCE_MIN);
+
       const workedMins = Math.round(getSessionWorkedMs(rec) / 60000);
 
+
+
       return { lateMins, extraMins, madeUpMins, netLateMins, breakMins, excessBreakMins, workedMins };
+
     }
+
+
 
     function computeMonthlyReportForEmployee(emp, monthStr) {
+
       const logs = state.attendance
+
         .filter(a => a.employeeId === emp.id && (a.date || '').startsWith(monthStr))
+
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+
 
       const advances = state.advances
+
         .filter(a => a.employeeId === emp.id && (a.date || '').startsWith(monthStr))
+
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
+
+
       let totalLate = 0, totalMadeUp = 0, totalNetLate = 0, totalExcessBreak = 0, totalWorkedMins = 0;
+
       const detailedLogs = logs.map(rec => {
+
         const m = computeDailyMetrics(emp, rec);
+
         totalLate += m.lateMins;
+
         totalMadeUp += m.madeUpMins;
+
         totalNetLate += m.netLateMins;
+
         totalExcessBreak += m.excessBreakMins;
+
         totalWorkedMins += m.workedMins;
+
         return { rec, ...m };
+
       });
+
+
 
       const baseSalary = Number(emp.salary) || 0;
+
       const stdDays = Number(state.settings.standardDays) || 30;
+
       const reqHours = Number(emp.requiredHours) || 9;
+
       const perMinuteRate = baseSalary / (stdDays * reqHours * 60);
 
+
+
       const deduction = Math.round((totalNetLate + totalExcessBreak) * perMinuteRate);
+
       const totalAdvances = advances.reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
+
       const netPayable = Math.max(0, Math.round(baseSalary - deduction - totalAdvances));
 
+
+
       return {
+
         emp,
+
         baseSalary,
+
         presentDays: logs.length,
+
         totalLate,
+
         totalMadeUp,
+
         totalNetLate,
+
         totalExcessBreak,
+
         totalWorkedMins,
+
         perMinuteRate,
+
         deduction,
+
         totalAdvances,
+
         advances,
+
         netPayable,
+
         detailedLogs
+
       };
+
     }
+
+
 
     // ==================== NAVIGATION ====================
+
     window.switchSurface = function(surface) {
+
       currentSurface = surface;
+
       const btnKiosk = document.getElementById('btn-view-kiosk');
+
       const btnAdmin = document.getElementById('btn-view-admin');
 
+
+
       document.getElementById('surface-kiosk').classList.add('hidden');
+
       document.getElementById('surface-admin-lock').classList.add('hidden');
+
       document.getElementById('surface-admin').classList.add('hidden');
 
+
+
       if (surface === 'kiosk') {
+
         document.getElementById('surface-kiosk').classList.remove('hidden');
+
         btnKiosk.className = 'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+
         btnAdmin.className = 'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
+
       } else {
+
         btnKiosk.className = 'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
+
         btnAdmin.className = 'inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-900 text-white shadow-sm';
+
         if (adminUnlocked) {
+
           document.getElementById('surface-admin').classList.remove('hidden');
+
           renderAdminAll();
+
         } else {
+
           document.getElementById('surface-admin-lock').classList.remove('hidden');
+
           document.getElementById('admin-pin-input').value = '';
+
           document.getElementById('admin-pin-error').classList.add('hidden');
+
           setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+
         }
+
       }
+
       lucide.createIcons();
+
     };
+
+
 
     window.handleAdminUnlock = function(e) {
+
       e.preventDefault();
+
       const entered = document.getElementById('admin-pin-input').value.trim();
+
       const errEl = document.getElementById('admin-pin-error');
+
       if (entered === String(state.settings.adminPin || '1234')) {
+
         adminUnlocked = true;
+
         errEl.classList.add('hidden');
+
         showToast('Admin Panel Unlocked', 'success');
+
         switchSurface('admin');
+
       } else {
+
         errEl.textContent = 'Incorrect Admin PIN. Please try again.';
+
         errEl.classList.remove('hidden');
+
         showToast('Wrong Admin PIN', 'error');
+
       }
+
     };
+
+
 
     window.lockAdminPanel = function() {
+
       adminUnlocked = false;
+
       showToast('Admin Panel Locked', 'info');
+
       switchSurface('kiosk');
+
     };
+
+
 
     window.switchAdminTab = function(tab) {
+
       currentAdminTab = tab;
+
       ['employees', 'advances', 'reports', 'settings'].forEach(t => {
+
         document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+
         const btn = document.getElementById(`tab-btn-${t}`);
+
         if (t === tab) {
+
           btn.className = 'admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm';
+
         } else {
+
           btn.className = 'admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 hover:bg-slate-100 border border-slate-200';
+
         }
+
       });
+
       if (tab === 'reports') renderReports();
+
       if (tab === 'advances') renderAdvances();
+
       if (tab === 'settings') renderSettingsForm();
+
       lucide.createIcons();
+
     };
+
+
 
     // ==================== KIOSK RENDERING & ACTIONS ====================
+
     function renderKiosk() {
+
       const grid = document.getElementById('kiosk-grid');
+
       const empty = document.getElementById('kiosk-empty');
+
       const monthStr = getBSTParts().monthStr;
 
+
+
       if (state.employees.length === 0) {
+
         grid.innerHTML = '';
+
         empty.classList.remove('hidden');
+
         document.getElementById('kiosk-count-working').textContent = '0';
+
         document.getElementById('kiosk-count-break').textContent = '0';
+
         document.getElementById('kiosk-count-total').textContent = '0';
+
         return;
+
       }
+
       empty.classList.add('hidden');
+
+
 
       let workingCount = 0, breakCount = 0;
+
       const html = state.employees.map(emp => {
+
         const rec = getTodayAttendance(emp.id);
+
         const status = rec ? rec.status : 'not_in';
+
         if (status === 'working') workingCount++;
+
         if (status === 'on_break') breakCount++;
 
+
+
         const badgeMap = {
+
           not_in: { label: 'Not Checked In', cls: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400' },
+
           working: { label: 'Working', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500 animate-pulse' },
+
           on_break: { label: 'On Break', cls: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500 animate-pulse' },
+
           checked_out: { label: 'Checked Out', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-500' }
+
         };
+
         const b = badgeMap[status] || badgeMap.not_in;
+
         const report = computeMonthlyReportForEmployee(emp, monthStr);
 
+
+
         return `
+
           <button onclick="openKioskAction('${emp.id}')" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all p-5 flex flex-col gap-4 group active:scale-[0.99]">
+
             <div class="flex items-start justify-between gap-2 w-full">
+
               <div class="min-w-0">
+
                 <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-700 truncate transition">${emp.name}</h3>
+
                 <p class="text-xs font-medium text-slate-500 mt-0.5 flex items-center gap-1">
+
                   <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+
                   ${formatTime12FromHM(emp.shiftStart)} – ${formatTime12FromHM(emp.shiftEnd)} BST
+
                 </p>
+
               </div>
+
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border shrink-0 ${b.cls}">
+
                 <span class="w-1.5 h-1.5 rounded-full ${b.dot}"></span>${b.label}
+
               </span>
+
             </div>
+
+
 
             <div class="grid grid-cols-2 gap-2.5 w-full">
+
               <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+
                 <div class="text-[10px] font-semibold text-slate-400 uppercase">Today Worked</div>
+
                 <div id="kiosk-worked-${emp.id}" class="font-mono text-sm font-bold text-slate-900 tabular-nums mt-0.5">00:00:00</div>
+
               </div>
+
               <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+
                 <div class="text-[10px] font-semibold text-slate-400 uppercase">Break Taken</div>
+
                 <div id="kiosk-break-${emp.id}" class="font-mono text-sm font-bold text-slate-900 tabular-nums mt-0.5">00:00:00</div>
+
               </div>
+
             </div>
+
+
 
             <div class="pt-3 border-t border-slate-100 w-full flex items-center justify-between text-xs">
+
               <div>
+
                 <span class="text-slate-400 block text-[10px] font-semibold uppercase">Total Salary</span>
+
                 <span class="font-bold text-slate-700">${formatBDT(report.baseSalary)}</span>
+
               </div>
+
               <div class="text-right">
+
                 <span class="text-slate-400 block text-[10px] font-semibold uppercase">Remaining</span>
+
                 <span class="font-bold text-emerald-700">${formatBDT(report.netPayable)}</span>
+
               </div>
+
             </div>
+
           </button>
+
         `;
+
       }).join('');
+
+
 
       grid.innerHTML = html;
+
       document.getElementById('kiosk-count-working').textContent = workingCount;
+
       document.getElementById('kiosk-count-break').textContent = breakCount;
+
       document.getElementById('kiosk-count-total').textContent = state.employees.length;
+
       updateLiveTimers();
+
       lucide.createIcons();
+
     }
+
+
 
     window.openKioskAction = function(empId) {
+
       activeKioskEmpId = empId;
+
       renderKioskActionModal();
+
       document.getElementById('modal-kiosk-action').classList.remove('hidden');
+
       lucide.createIcons();
+
     };
+
+
 
     function renderKioskActionModal() {
+
       const emp = state.employees.find(e => e.id === activeKioskEmpId);
+
       if (!emp) return;
+
       const rec = getTodayAttendance(emp.id);
+
       const status = rec ? rec.status : 'not_in';
 
+
+
       document.getElementById('ka-emp-name').textContent = emp.name;
+
       document.getElementById('ka-emp-shift').textContent = `Shift: ${formatTime12FromHM(emp.shiftStart)} – ${formatTime12FromHM(emp.shiftEnd)} BST • Req: ${emp.requiredHours || 9} hrs/day`;
 
+
+
       const badge = document.getElementById('ka-status-badge');
+
       const note = document.getElementById('ka-info-note');
+
       const btns = document.getElementById('ka-buttons');
 
+
+
       if (status === 'not_in') {
+
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-2 bg-slate-100 text-slate-600';
+
         badge.textContent = 'Not Checked In Today';
+
         note.textContent = 'Checking in starts your live shift timer immediately using Bangladesh Standard Time (BST).';
+
         btns.innerHTML = `
+
           <button onclick="doCheckIn('${emp.id}')" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+
             <i data-lucide="log-in" class="w-5 h-5"></i> Check In Now
+
           </button>`;
+
       } else if (status === 'working') {
+
         const m = computeDailyMetrics(emp, rec);
+
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-2 bg-emerald-100 text-emerald-700';
+
         badge.textContent = `Checked In at ${formatTime12FromMs(rec.checkInMs)}`;
+
         note.textContent = m.lateMins > 0
+
           ? `You arrived ${m.lateMins} min late today. Staying past ${formatTime12FromHM(emp.shiftEnd)} will offset this 1:1.`
+
           : 'You are on time! You have a 1 hour ±10 min break allowance (up to 70 mins).';
+
         btns.innerHTML = `
+
           <button onclick="doStartBreak('${emp.id}')" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+
             <i data-lucide="coffee" class="w-5 h-5"></i> Start Break
+
           </button>
+
           <button onclick="doCheckOut('${emp.id}')" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+
             <i data-lucide="log-out" class="w-5 h-5"></i> Check Out
+
           </button>`;
+
       } else if (status === 'on_break') {
+
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-2 bg-amber-100 text-amber-700';
+
         badge.textContent = 'Currently On Break';
+
         note.textContent = 'Break allowance is 50–70 minutes. Any break time over 70 minutes will be counted as excess deductible time.';
+
         btns.innerHTML = `
+
           <button onclick="doEndBreak('${emp.id}')" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+
             <i data-lucide="play" class="w-5 h-5"></i> End Break &amp; Resume Work
+
           </button>`;
+
       } else {
+
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-2 bg-indigo-100 text-indigo-700';
+
         badge.textContent = `Checked Out at ${formatTime12FromMs(rec.checkOutMs)}`;
+
         note.textContent = 'Today’s shift is complete and saved to the cloud.';
+
         btns.innerHTML = `<div class="text-center text-sm font-semibold text-slate-500 py-2">See you tomorrow!</div>`;
+
       }
+
       updateLiveTimers();
+
       lucide.createIcons();
+
     }
+
+
 
     window.doCheckIn = async function(empId) {
+
       const emp = state.employees.find(e => e.id === empId);
+
       if (!emp) return;
+
       const parts = getBSTParts();
+
       const id = `${empId}_${parts.dateStr}`;
+
       const record = {
+
         id,
+
         employeeId: empId,
+
         date: parts.dateStr,
+
         checkInMs: nowMs(),
+
         checkOutMs: null,
+
         breakStartMs: null,
+
         breakTotalMs: 0,
+
         status: 'working'
+
       };
+
       // optimistic update
+
       state.attendance = state.attendance.filter(a => a.id !== id).concat(record);
+
       renderKiosk();
+
       closeModal('modal-kiosk-action');
+
       showToast(`${emp.name} checked in!`, 'success');
+
       try { await cloudSet('attendance', id, record); } catch (e) { showToast('Sync failed', 'error'); }
+
     };
+
+
 
     window.doStartBreak = async function(empId) {
+
       const emp = state.employees.find(e => e.id === empId);
+
       const rec = getTodayAttendance(empId);
+
       if (!emp || !rec) return;
+
       const updated = { ...rec, status: 'on_break', breakStartMs: nowMs() };
+
       state.attendance = state.attendance.map(a => a.id === rec.id ? updated : a);
+
       renderKiosk();
+
       closeModal('modal-kiosk-action');
+
       showToast(`${emp.name} started break.`, 'warning');
+
       try { await cloudSet('attendance', rec.id, updated); } catch (e) { showToast('Sync failed', 'error'); }
+
     };
+
+
 
     window.doEndBreak = async function(empId) {
+
       const emp = state.employees.find(e => e.id === empId);
+
       const rec = getTodayAttendance(empId);
+
       if (!emp || !rec) return;
+
       const addedMs = rec.breakStartMs ? Math.max(0, nowMs() - rec.breakStartMs) : 0;
+
       const updated = { ...rec, status: 'working', breakStartMs: null, breakTotalMs: (rec.breakTotalMs || 0) + addedMs };
+
       state.attendance = state.attendance.map(a => a.id === rec.id ? updated : a);
+
       renderKiosk();
+
       closeModal('modal-kiosk-action');
+
       showToast(`${emp.name} resumed work.`, 'success');
+
       try { await cloudSet('attendance', rec.id, updated); } catch (e) { showToast('Sync failed', 'error'); }
+
     };
+
+
 
     window.doCheckOut = async function(empId) {
+
       const emp = state.employees.find(e => e.id === empId);
+
       const rec = getTodayAttendance(empId);
+
       if (!emp || !rec) return;
+
       let breakTotalMs = rec.breakTotalMs || 0;
+
       if (rec.status === 'on_break' && rec.breakStartMs) {
+
         breakTotalMs += Math.max(0, nowMs() - rec.breakStartMs);
+
       }
+
       const updated = { ...rec, status: 'checked_out', breakStartMs: null, breakTotalMs, checkOutMs: nowMs() };
+
       state.attendance = state.attendance.map(a => a.id === rec.id ? updated : a);
+
       renderKiosk();
+
       closeModal('modal-kiosk-action');
+
       showToast(`${emp.name} checked out!`, 'info');
+
       try { await cloudSet('attendance', rec.id, updated); } catch (e) { showToast('Sync failed', 'error'); }
+
     };
+
+
 
     // ==================== ADMIN: EMPLOYEES ====================
+
     function to24HourHM(hr12, minStr, ampm) {
+
       let h = Number(hr12) % 12;
+
       if (ampm === 'PM') h += 12;
+
       return `${String(h).padStart(2, '0')}:${String(minStr).padStart(2, '0')}`;
+
     }
+
+
 
     function set12HourSelectors(prefix, hm24) {
+
       const [hStr, mStr] = (hm24 || '10:00').split(':');
+
       const h24 = Number(hStr);
+
       const ampm = h24 >= 12 ? 'PM' : 'AM';
+
       const h12 = h24 % 12 || 12;
+
       const minVal = String(Math.round(Number(mStr) / 5) * 5 % 60).padStart(2, '0');
+
       document.getElementById(`${prefix}-hr`).value = String(h12);
+
       document.getElementById(`${prefix}-min`).value = minVal;
+
       document.getElementById(`${prefix}-ampm`).value = ampm;
+
     }
+
+
 
     function renderAdminEmployees() {
+
       const tbody = document.getElementById('admin-employees-tbody');
+
       const empty = document.getElementById('admin-employees-empty');
+
       if (state.employees.length === 0) {
+
         tbody.innerHTML = '';
+
         empty.classList.remove('hidden');
+
         return;
+
       }
+
       empty.classList.add('hidden');
+
       tbody.innerHTML = state.employees.map(emp => `
+
         <tr class="hover:bg-slate-50/70 transition">
+
           <td class="px-5 py-3.5 font-semibold text-slate-900">${emp.name}</td>
+
           <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">${formatTime12FromHM(emp.shiftStart)} – ${formatTime12FromHM(emp.shiftEnd)}</td>
+
           <td class="px-5 py-3.5 text-slate-600">${emp.requiredHours || 9} hrs</td>
+
           <td class="px-5 py-3.5 font-bold text-slate-900">${formatBDT(emp.salary)}</td>
+
           <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${emp.paymentOption || 'Cash'}</span></td>
+
           <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+
             <button onclick="openEmployeeModal('${emp.id}')" class="p-2 rounded-lg text-indigo-600 hover:bg-indigo-50 transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+
             <button onclick="openDeleteEmployeeModal('${emp.id}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+
           </td>
+
         </tr>
+
       `).join('');
+
       lucide.createIcons();
+
     }
+
+
 
     window.autoCalcReqHours = function() {
+
       const startHM = to24HourHM(
+
         document.getElementById('emp-shift-start-hr').value,
+
         document.getElementById('emp-shift-start-min').value,
+
         document.getElementById('emp-shift-start-ampm').value
+
       );
+
       const endHM = to24HourHM(
+
         document.getElementById('emp-shift-end-hr').value,
+
         document.getElementById('emp-shift-end-min').value,
+
         document.getElementById('emp-shift-end-ampm').value
+
       );
+
       const s = hmToMins(startHM);
+
       let e = hmToMins(endHM);
+
       if (e <= s) e += 1440;
+
       const hrs = Math.max(1, ((e - s) / 60) - 1);
+
       document.getElementById('emp-req-hours').value = Math.round(hrs * 2) / 2;
+
     };
+
+
 
     window.openEmployeeModal = function(empId = null) {
+
       document.getElementById('emp-id').value = empId || '';
+
       if (empId) {
+
         const emp = state.employees.find(e => e.id === empId);
+
         if (!emp) return;
+
         document.getElementById('emp-modal-title').textContent = 'Edit Employee';
+
         document.getElementById('emp-name').value = emp.name || '';
+
         document.getElementById('emp-salary').value = emp.salary || 0;
+
         document.getElementById('emp-payment').value = emp.paymentOption || 'Cash';
+
         set12HourSelectors('emp-shift-start', emp.shiftStart || '10:00');
+
         set12HourSelectors('emp-shift-end', emp.shiftEnd || '20:00');
+
         document.getElementById('emp-req-hours').value = emp.requiredHours || 9;
+
       } else {
+
         document.getElementById('emp-modal-title').textContent = 'Add Employee';
+
         document.getElementById('emp-name').value = '';
+
         document.getElementById('emp-salary').value = '';
+
         document.getElementById('emp-payment').value = 'Cash';
+
         set12HourSelectors('emp-shift-start', '10:00');
+
         set12HourSelectors('emp-shift-end', '20:00');
+
         document.getElementById('emp-req-hours').value = 9;
+
       }
+
       document.getElementById('modal-employee').classList.remove('hidden');
+
     };
+
+
 
     window.handleSaveEmployee = async function(e) {
+
       e.preventDefault();
+
       const id = document.getElementById('emp-id').value || ('emp_' + Date.now());
+
       const shiftStart = to24HourHM(
+
         document.getElementById('emp-shift-start-hr').value,
+
         document.getElementById('emp-shift-start-min').value,
+
         document.getElementById('emp-shift-start-ampm').value
+
       );
+
       const shiftEnd = to24HourHM(
+
         document.getElementById('emp-shift-end-hr').value,
+
         document.getElementById('emp-shift-end-min').value,
+
         document.getElementById('emp-shift-end-ampm').value
+
       );
+
       const emp = {
+
         id,
+
         name: document.getElementById('emp-name').value.trim(),
+
         salary: Number(document.getElementById('emp-salary').value) || 0,
+
         paymentOption: document.getElementById('emp-payment').value,
+
         shiftStart,
+
         shiftEnd,
+
         requiredHours: Number(document.getElementById('emp-req-hours').value) || 9
+
       };
+
       const exists = state.employees.some(x => x.id === id);
+
       state.employees = exists ? state.employees.map(x => x.id === id ? emp : x) : [...state.employees, emp];
+
       closeModal('modal-employee');
+
       renderAll();
+
       showToast(exists ? 'Employee updated' : 'Employee added', 'success');
+
       try { await cloudSet('employees', id, emp); } catch (err) { showToast('Sync failed', 'error'); }
+
     };
+
+
 
     window.openDeleteEmployeeModal = function(empId) {
+
       pendingDeleteEmpId = empId;
+
       const emp = state.employees.find(e => e.id === empId);
+
       document.getElementById('del-emp-desc').textContent = `Are you sure you want to remove "${emp ? emp.name : 'this employee'}"?`;
+
       document.getElementById('modal-confirm-delete').classList.remove('hidden');
+
     };
+
+
 
     window.confirmDeleteEmployee = async function() {
+
       if (!pendingDeleteEmpId) return;
+
       const id = pendingDeleteEmpId;
+
       state.employees = state.employees.filter(e => e.id !== id);
+
       closeModal('modal-confirm-delete');
+
       renderAll();
+
       showToast('Employee removed', 'info');
+
       try { await cloudDelete('employees', id); } catch (err) { showToast('Sync failed', 'error'); }
+
       pendingDeleteEmpId = null;
+
     };
+
+
 
     // ==================== ADMIN: ADVANCES ====================
+
     function renderAdvances() {
+
       const sel = document.getElementById('adv-employee');
+
       sel.innerHTML = state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+
       if (!document.getElementById('adv-date').value) {
+
         document.getElementById('adv-date').value = getBSTParts().dateStr;
+
       }
+
+
 
       const tbody = document.getElementById('admin-advances-tbody');
+
       const empty = document.getElementById('admin-advances-empty');
+
       const total = state.advances.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+
       document.getElementById('adv-total-badge').textContent = `Total: ${formatBDT(total)}`;
 
+
+
       if (state.advances.length === 0) {
+
         tbody.innerHTML = '';
+
         empty.classList.remove('hidden');
+
         return;
+
       }
+
       empty.classList.add('hidden');
+
       tbody.innerHTML = state.advances.map(a => {
+
         const emp = state.employees.find(e => e.id === a.employeeId);
+
         return `
+
           <tr class="hover:bg-slate-50/70">
+
             <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${a.date}</td>
+
             <td class="px-4 py-3 font-semibold text-slate-900">${emp ? emp.name : 'Removed'}</td>
+
             <td class="px-4 py-3 text-slate-500">${a.note || '—'}</td>
+
             <td class="px-4 py-3 text-right font-bold text-rose-600">${formatBDT(a.amount)}</td>
+
             <td class="px-4 py-3 text-right">
+
               <button onclick="deleteAdvance('${a.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+
             </td>
+
           </tr>
+
         `;
+
       }).join('');
+
       lucide.createIcons();
+
     }
 
+
+
     window.handleAddAdvance = async function(e) {
+
       e.preventDefault();
+
       const employeeId = document.getElementById('adv-employee').value;
+
       if (!employeeId) return showToast('Please add an employee first.', 'warning');
+
       const id = 'adv_' + Date.now();
+
       const adv = {
+
         id,
+
         employeeId,
+
         amount: Number(document.getElementById('adv-amount').value) || 0,
+
         date: document.getElementById('adv-date').value,
+
         note: document.getElementById('adv-note').value.trim()
+
       };
+
       state.advances = [adv, ...state.advances];
+
       document.getElementById('adv-amount').value = '';
+
       document.getElementById('adv-note').value = '';
+
       renderAll();
+
       showToast(`Advance of ${formatBDT(adv.amount)} recorded`, 'success');
+
       try { await cloudSet('advances', id, adv); } catch (err) { showToast('Sync failed', 'error'); }
+
     };
+
+
 
     window.deleteAdvance = async function(id) {
+
       state.advances = state.advances.filter(a => a.id !== id);
+
       renderAll();
+
       showToast('Advance removed', 'info');
+
       try { await cloudDelete('advances', id); } catch (err) { showToast('Sync failed', 'error'); }
+
     };
 
+
+
     // ==================== ADMIN: REPORTS ====================
+
     window.renderReports = function() {
+
       const monthInput = document.getElementById('report-month-input');
+
       if (!monthInput.value) monthInput.value = getBSTParts().monthStr;
+
       const monthStr = monthInput.value;
 
+
+
       const empFilter = document.getElementById('report-emp-filter');
+
       const prevVal = empFilter.value || 'all';
+
       empFilter.innerHTML = `<option value="all">All Employees (Summary)</option>` +
+
         state.employees.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+
       empFilter.value = state.employees.some(e => e.id === prevVal) ? prevVal : 'all';
+
+
 
       document.getElementById('report-period-badge').textContent = `Period: ${monthStr}`;
 
+
+
       const targetEmps = empFilter.value === 'all'
+
         ? state.employees
+
         : state.employees.filter(e => e.id === empFilter.value);
+
+
 
       const reports = targetEmps.map(emp => computeMonthlyReportForEmployee(emp, monthStr));
 
+
+
       // Summary Table
+
       const summaryTbody = document.getElementById('report-summary-tbody');
+
       if (reports.length === 0) {
+
         summaryTbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">No employees to report.</td></tr>`;
+
       } else {
+
         summaryTbody.innerHTML = reports.map(r => `
+
           <tr class="hover:bg-slate-50/70">
+
             <td class="px-3 py-3 font-semibold text-slate-900 whitespace-nowrap">${r.emp.name}</td>
+
             <td class="px-3 py-3 text-right font-medium text-slate-700">${formatBDT(r.baseSalary)}</td>
+
             <td class="px-3 py-3 text-center font-medium">${r.presentDays}</td>
+
             <td class="px-3 py-3 text-center text-amber-600 font-medium">${r.totalLate}</td>
+
             <td class="px-3 py-3 text-center text-emerald-600 font-medium">${r.totalMadeUp}</td>
+
             <td class="px-3 py-3 text-center text-rose-600 font-bold">${r.totalNetLate}</td>
+
             <td class="px-3 py-3 text-center text-rose-600 font-medium">${r.totalExcessBreak}</td>
+
             <td class="px-3 py-3 text-right text-rose-600 font-semibold">${formatBDT(r.deduction)}</td>
+
             <td class="px-3 py-3 text-right text-amber-700 font-semibold">${formatBDT(r.totalAdvances)}</td>
+
             <td class="px-3 py-3 text-right font-extrabold text-emerald-700">${formatBDT(r.netPayable)}</td>
+
           </tr>
+
         `).join('');
+
       }
+
+
 
       // Detailed Logs per Employee
+
       const detailsContainer = document.getElementById('report-details-container');
+
       detailsContainer.innerHTML = reports.map(r => `
+
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden break-inside-avoid">
+
           <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+
             <div>
+
               <h4 class="text-base font-bold text-slate-900">${r.emp.name}</h4>
+
               <p class="text-xs text-slate-500">Shift: ${formatTime12FromHM(r.emp.shiftStart)} – ${formatTime12FromHM(r.emp.shiftEnd)} BST • Payment: ${r.emp.paymentOption || 'Cash'}</p>
+
             </div>
+
             <div class="text-right">
+
               <div class="text-[11px] font-semibold text-slate-400 uppercase">Final Net Payable</div>
+
               <div class="text-lg font-extrabold text-emerald-700">${formatBDT(r.netPayable)}</div>
+
             </div>
+
           </div>
+
+
 
           <div class="overflow-x-auto">
+
             <table class="w-full text-left text-xs">
+
               <thead class="bg-white border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+
                 <tr>
+
                   <th class="px-3 py-2.5">Date</th>
+
                   <th class="px-3 py-2.5">Check In</th>
+
                   <th class="px-3 py-2.5">Check Out</th>
+
                   <th class="px-3 py-2.5 text-center">Break</th>
+
                   <th class="px-3 py-2.5 text-center">Late</th>
+
                   <th class="px-3 py-2.5 text-center">Made-Up</th>
+
                   <th class="px-3 py-2.5 text-center">Excess Brk</th>
+
                   <th class="px-3 py-2.5 text-center">Worked</th>
+
                   <th class="px-3 py-2.5 text-right">Status</th>
+
                 </tr>
+
               </thead>
+
               <tbody class="divide-y divide-slate-100">
+
                 ${r.detailedLogs.length === 0
+
                   ? `<tr><td colspan="9" class="px-3 py-5 text-center text-slate-400">No attendance logs for ${monthStr}.</td></tr>`
+
                   : r.detailedLogs.map(l => `
+
                     <tr>
+
                       <td class="px-3 py-2.5 font-medium text-slate-700 whitespace-nowrap">${l.rec.date}</td>
+
                       <td class="px-3 py-2.5 whitespace-nowrap">${formatTime12FromMs(l.rec.checkInMs)}</td>
+
                       <td class="px-3 py-2.5 whitespace-nowrap">${formatTime12FromMs(l.rec.checkOutMs)}</td>
+
                       <td class="px-3 py-2.5 text-center">${l.breakMins}m</td>
+
                       <td class="px-3 py-2.5 text-center ${l.lateMins > 0 ? 'text-amber-600 font-semibold' : ''}">${l.lateMins}m</td>
+
                       <td class="px-3 py-2.5 text-center ${l.madeUpMins > 0 ? 'text-emerald-600 font-semibold' : ''}">${l.madeUpMins}m</td>
+
                       <td class="px-3 py-2.5 text-center ${l.excessBreakMins > 0 ? 'text-rose-600 font-bold' : ''}">${l.excessBreakMins}m</td>
+
                       <td class="px-3 py-2.5 text-center font-medium">${formatMinutesToHM(l.workedMins)}</td>
+
                       <td class="px-3 py-2.5 text-right capitalize text-slate-500">${(l.rec.status || '').replace('_', ' ')}</td>
+
                     </tr>
+
                   `).join('')}
+
               </tbody>
+
             </table>
+
           </div>
+
           ${r.advances.length > 0 ? `
+
             <div class="p-3 bg-amber-50/50 border-t border-slate-100 text-xs">
+
               <span class="font-bold text-slate-700">Advance Cashouts:</span>
+
               <span class="text-slate-600 ml-1">${r.advances.map(a => `${a.date} (${formatBDT(a.amount)}${a.note ? ' - ' + a.note : ''})`).join(' • ')}</span>
+
             </div>` : ''}
+
         </div>
+
       `).join('');
+
     };
+
+
 
     window.exportReportCSV = function() {
+
       const monthStr = document.getElementById('report-month-input').value || getBSTParts().monthStr;
+
       const rows = [['Employee', 'Month', 'Base Salary (BDT)', 'Present Days', 'Late Mins', 'Made-Up Mins', 'Net Late Mins', 'Excess Break Mins', 'Deduction (BDT)', 'Advances (BDT)', 'Net Payable (BDT)']];
+
       state.employees.forEach(emp => {
+
         const r = computeMonthlyReportForEmployee(emp, monthStr);
+
         rows.push([r.emp.name, monthStr, r.baseSalary, r.presentDays, r.totalLate, r.totalMadeUp, r.totalNetLate, r.totalExcessBreak, r.deduction, r.totalAdvances, r.netPayable]);
+
       });
+
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+
       const url = URL.createObjectURL(blob);
+
       const a = document.createElement('a');
+
       a.href = url;
+
       a.download = `ShopTrack_BD_Report_${monthStr}.csv`;
+
       a.click();
+
       URL.revokeObjectURL(url);
+
       showToast('CSV Report exported!', 'success');
+
     };
+
+
 
     // ==================== ADMIN: SETTINGS & RESET ====================
+
     function renderSettingsForm() {
+
       document.getElementById('set-shop-name').value = state.settings.shopName || 'ShopTrack BD';
+
       document.getElementById('set-std-days').value = state.settings.standardDays || 30;
+
       document.getElementById('set-admin-pin').value = '';
+
     }
+
+
 
     window.handleSaveSettings = async function(e) {
+
       e.preventDefault();
+
       const newPin = document.getElementById('set-admin-pin').value.trim();
+
       const updated = {
+
         shopName: document.getElementById('set-shop-name').value.trim() || 'ShopTrack BD',
+
         standardDays: Number(document.getElementById('set-std-days').value) || 30,
+
         adminPin: newPin ? newPin : (state.settings.adminPin || '1234')
+
       };
+
       state.settings = updated;
+
       document.getElementById('header-shop-name').textContent = updated.shopName;
+
       showToast('Settings saved!', 'success');
+
       try { await cloudSet('settings', 'config', updated); } catch (err) { showToast('Sync failed', 'error'); }
+
     };
+
+
 
     window.openResetModal = function() {
+
       document.getElementById('reset-pin-input').value = '';
+
       document.getElementById('reset-text-input').value = '';
+
       document.getElementById('modal-reset-app').classList.remove('hidden');
+
     };
+
+
 
     window.handleResetApp = async function(e) {
+
       e.preventDefault();
+
       const pin = document.getElementById('reset-pin-input').value.trim();
+
       const confirmText = document.getElementById('reset-text-input').value.trim().toUpperCase();
+
       if (pin !== String(state.settings.adminPin || '1234')) {
+
         return showToast('Incorrect Admin PIN!', 'error');
+
       }
+
       if (confirmText !== 'RESET') {
+
         return showToast('Please type RESET to confirm.', 'warning');
+
       }
+
       showToast('Resetting all app data...', 'warning');
+
       if (db && currentUser) {
+
         for (const colName of ['employees', 'attendance', 'advances']) {
+
           const snap = await getDocs(pubCol(colName));
+
           for (const d of snap.docs) {
+
             await deleteDoc(pubDoc(colName, d.id));
+
           }
+
         }
+
       }
+
       state.employees = [];
+
       state.attendance = [];
+
       state.advances = [];
+
       closeModal('modal-reset-app');
+
       renderAll();
+
       showToast('App data completely reset!', 'success');
+
     };
+
+
 
     // ==================== HELPERS & LIVE LOOP ====================
+
     window.closeModal = function(id) {
+
       document.getElementById(id).classList.add('hidden');
+
       if (id === 'modal-kiosk-action') activeKioskEmpId = null;
+
     };
 
+
+
     function renderAdminAll() {
+
       renderAdminEmployees();
+
       renderAdvances();
+
       renderReports();
+
       renderSettingsForm();
+
     }
+
+
 
     function renderAll() {
+
       renderKiosk();
+
       if (adminUnlocked && currentSurface === 'admin') {
+
         renderAdminAll();
+
       }
+
     }
+
+
 
     function updateLiveTimers() {
+
       const ms = nowMs();
+
       const parts = getBSTParts(ms);
+
       const tDesk = document.getElementById('clock-time-desktop');
+
       const dDesk = document.getElementById('clock-date-desktop');
+
       const tMob = document.getElementById('clock-time-mobile');
+
       const dMob = document.getElementById('clock-date-mobile');
+
       if (tDesk) tDesk.textContent = parts.time12;
+
       if (dDesk) dDesk.textContent = parts.niceDate;
+
       if (tMob) tMob.textContent = parts.time12;
+
       if (dMob) dMob.textContent = parts.niceDate;
 
+
+
       state.employees.forEach(emp => {
+
         const rec = getTodayAttendance(emp.id);
+
         const wEl = document.getElementById(`kiosk-worked-${emp.id}`);
+
         const bEl = document.getElementById(`kiosk-break-${emp.id}`);
+
         if (wEl) wEl.textContent = formatDurationHMS(getSessionWorkedMs(rec, ms) / 1000);
+
         if (bEl) bEl.textContent = formatDurationHMS(getSessionBreakMs(rec, ms) / 1000);
+
       });
 
+
+
       if (activeKioskEmpId) {
+
         const rec = getTodayAttendance(activeKioskEmpId);
+
         const kw = document.getElementById('ka-worked-live');
+
         const kb = document.getElementById('ka-break-live');
+
         if (kw) kw.textContent = formatDurationHMS(getSessionWorkedMs(rec, ms) / 1000);
+
         if (kb) kb.textContent = formatDurationHMS(getSessionBreakMs(rec, ms) / 1000);
+
       }
+
     }
 
+
+
     // Boot
+
     window.addEventListener('load', () => {
+
       lucide.createIcons();
+
       calibrateInternetTime();
+
       initCloud();
+
       updateLiveTimers();
+
       setInterval(updateLiveTimers, 1000);
+
       setInterval(calibrateInternetTime, 5 * 60 * 1000);
+
     });
+
   </script>
+
 </body>
+
 </html>
