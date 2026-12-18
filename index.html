@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShopTrack BD — Employee Attendance & Salary Management</title>
+  <title>Biker's Empire Employee Track — Employee Attendance &amp; Salary Management</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -90,11 +90,15 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-          <i data-lucide="store" class="w-5 h-5"></i>
+        <div id="header-logo-box" class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-slate-700/40">
+          <img id="header-logo-img" src="" alt="Shop Logo" class="hidden w-full h-full object-cover" />
+          <div id="header-logo-fallback" class="flex flex-col items-center justify-center leading-none">
+            <i data-lucide="bike" class="w-4 h-4 text-amber-400"></i>
+            <span class="text-[9px] font-extrabold tracking-tighter text-white mt-0.5">BE</span>
+          </div>
         </div>
         <div class="min-w-0">
-          <h1 id="header-shop-name" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">ShopTrack BD</h1>
+          <h1 id="header-shop-name" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">Biker's Empire Employee Track</h1>
           <div class="flex items-center gap-2 text-xs text-slate-500">
             <span id="sync-badge" class="inline-flex items-center gap-1.5 font-medium text-amber-600">
               <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
@@ -119,7 +123,7 @@
       <div class="flex items-center gap-2 shrink-0">
         <button id="btn-view-kiosk" onclick="switchSurface('kiosk')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
           <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Kiosk</span>
+          <span>Employee Panel</span>
         </button>
         <button id="btn-view-admin" onclick="switchSurface('admin')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
@@ -141,23 +145,24 @@
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-    <!-- ==================== EMPLOYEE KIOSK VIEW ==================== -->
+    <!-- ==================== EMPLOYEE PANEL VIEW ==================== -->
     <section id="surface-kiosk" class="space-y-6">
-      <!-- Kiosk Banner -->
+      <!-- Employee Panel Banner -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
         <div>
-          <h2 class="text-xl font-bold text-slate-900">Employee Attendance Kiosk</h2>
+          <h2 class="text-xl font-bold text-slate-900">Employee Panel</h2>
           <p class="text-sm text-slate-500 mt-0.5">Tap your name to Check In, Start/End Break (50–70 min allowance), or Check Out.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Working: <span id="kiosk-count-working">0</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Working: <span id="kiosk-count-working">0</span></span>
+            <span id="kiosk-names-working" class="font-medium text-emerald-800"></span>
           </span>
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span> On Break: <span id="kiosk-count-break">0</span>
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>On Break: <span id="kiosk-count-break">0</span></span>
+            <span id="kiosk-names-break" class="font-medium text-amber-800"></span>
           </span>
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
             Total Staff: <span id="kiosk-count-total">0</span>
@@ -176,7 +181,7 @@
           <i data-lucide="user-plus" class="w-7 h-7"></i>
         </div>
         <h3 class="text-lg font-bold text-slate-900">No employees added yet</h3>
-        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Open the Admin Panel (default PIN: <span class="font-mono font-bold text-slate-700">1234</span>) to add your staff members, shifts, and monthly salaries.</p>
+        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Open the Admin Panel with your Admin PIN to add your staff members, shifts, and monthly salaries.</p>
         <button onclick="switchSurface('admin')" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition">
           <i data-lucide="lock" class="w-4 h-4"></i> Open Admin Panel
         </button>
@@ -191,7 +196,6 @@
         </div>
         <h2 class="text-2xl font-bold text-slate-900">Admin Panel Locked</h2>
         <p class="text-sm text-slate-500 mt-1">Enter your Admin PIN to manage staff, advances, and reports.</p>
-        <p class="text-xs text-slate-400 mt-2">Default PIN: <span class="font-mono font-semibold text-slate-600">1234</span></p>
 
         <form onsubmit="handleAdminUnlock(event)" class="mt-6 space-y-4">
           <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
@@ -201,7 +205,7 @@
             <i data-lucide="unlock" class="w-4 h-4"></i> Unlock Admin Panel
           </button>
           <button type="button" onclick="switchSurface('kiosk')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
-            Back to Employee Kiosk
+            Back to Employee Panel
           </button>
         </form>
       </div>
@@ -367,7 +371,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
               <div>
                 <h3 id="report-title" class="text-lg font-bold text-slate-900">Monthly Salary &amp; Attendance Report</h3>
-                <p id="report-subtitle" class="text-xs text-slate-500 mt-0.5">Calculated using Asia/Dhaka (BST) • No Overtime Pay • Late 1:1 Make-Up • Break Allowance: 50–70 min</p>
+                <p id="report-subtitle" class="text-xs text-slate-500 mt-0.5">Calculated using Asia/Dhaka (BST) • Late 1:1 Make-Up • Overtime Capped at 11:59 PM • Break Allowance: 50–70 min</p>
               </div>
               <span id="report-period-badge" class="inline-flex self-start px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200"></span>
             </div>
@@ -383,6 +387,8 @@
                     <th class="px-3 py-3 text-center">Late (m)</th>
                     <th class="px-3 py-3 text-center">Made-Up (m)</th>
                     <th class="px-3 py-3 text-center">Net Late (m)</th>
+                    <th class="px-3 py-3 text-center">OT (m)</th>
+                    <th class="px-3 py-3 text-right">OT Pay</th>
                     <th class="px-3 py-3 text-center">Excess Brk (m)</th>
                     <th class="px-3 py-3 text-right">Deduction</th>
                     <th class="px-3 py-3 text-right">Advances</th>
@@ -406,6 +412,29 @@
             <i data-lucide="sliders" class="w-4 h-4 text-indigo-600"></i> Shop &amp; Security Settings
           </h3>
           <form onsubmit="handleSaveSettings(event)" class="space-y-4">
+            <!-- Shop Logo Upload -->
+            <div class="flex items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div id="set-logo-preview" class="w-16 h-16 rounded-xl bg-slate-900 text-white flex items-center justify-center overflow-hidden border-2 border-white shadow-md shrink-0">
+                <div class="flex flex-col items-center justify-center leading-none">
+                  <i data-lucide="bike" class="w-6 h-6 text-amber-400"></i>
+                  <span class="text-xs font-extrabold tracking-tighter text-white mt-0.5">BE</span>
+                </div>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-semibold text-slate-700 mb-1.5">Shop Logo <span class="text-slate-400 font-normal">(auto-resized 128×128, synced to cloud)</span></div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="set-logo-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Logo
+                  </label>
+                  <input id="set-logo-input" type="file" accept="image/*" class="hidden" onchange="handleShopLogoUpload(event)" />
+                  <button type="button" id="btn-remove-logo" onclick="clearShopLogo()" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove
+                  </button>
+                </div>
+                <input id="set-logo-data" type="hidden" />
+              </div>
+            </div>
+
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Shop Name</label>
               <input id="set-shop-name" type="text" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none" />
@@ -642,6 +671,7 @@
     // ==================== STATE ====================
     const TZ = 'Asia/Dhaka';
     const BREAK_MAX_ALLOWANCE_MIN = 70; // 1 hour +- 10 min => max 70 min
+    const OVERTIME_CAP_MINS = 23 * 60 + 59; // Strictly capped at 11:59 PM (23:59 BST)
     let timeOffsetMs = 0;
     let timeSourceLabel = 'BST Local';
 
@@ -653,11 +683,18 @@
       attendance: [],
       advances: [],
       settings: {
-        shopName: 'ShopTrack BD',
+        shopName: "Biker's Empire Employee Track",
+        shopLogo: '',
         adminPin: '1234',
         standardDays: 30
       }
     };
+
+    // Load cached logo immediately before cloud sync finishes
+    try {
+      const cachedLogo = localStorage.getItem('be_shop_logo');
+      if (cachedLogo) state.settings.shopLogo = cachedLogo;
+    } catch (e) {}
 
     let currentSurface = 'kiosk'; // 'kiosk' | 'admin'
     let adminUnlocked = false;
@@ -816,7 +853,7 @@
         // Connected to your "Biker's Empire attendance" Firebase project
         // NOTE: Paste your exact apiKey from Firebase Console -> Project Settings -> Your apps if you see an invalid-api-key error.
         const customFirebaseConfig = {
-          apiKey: "AIzaSyCWDGFnzj0uC5PORDM4bYMMRmdGqF-mJac",
+          apiKey: "AIzaSyCWDGFnzj9uC8PORDM4bYMMRndGqF-mjac",
           authDomain: "biker-s-empire-attendance.firebaseapp.com",
           projectId: "biker-s-empire-attendance",
           storageBucket: "biker-s-empire-attendance.firebasestorage.app",
@@ -891,10 +928,29 @@
         const configDoc = snap.docs.find(d => d.id === 'config');
         if (configDoc) {
           state.settings = { ...state.settings, ...configDoc.data() };
-          document.getElementById('header-shop-name').textContent = state.settings.shopName || 'ShopTrack BD';
+          document.getElementById('header-shop-name').textContent = state.settings.shopName || "Biker's Empire Employee Track";
+          if (state.settings.shopLogo) {
+            try { localStorage.setItem('be_shop_logo', state.settings.shopLogo); } catch (e) {}
+          }
+          applyHeaderLogo(state.settings.shopLogo || '');
         }
         renderSettingsForm();
       }, (err) => { console.error(err); });
+    }
+
+    function applyHeaderLogo(logoDataUrl) {
+      const img = document.getElementById('header-logo-img');
+      const fallback = document.getElementById('header-logo-fallback');
+      if (!img || !fallback) return;
+      if (logoDataUrl) {
+        img.src = logoDataUrl;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
     }
 
     async function cloudSet(colName, id, data) {
@@ -936,7 +992,7 @@
 
     function computeDailyMetrics(emp, rec) {
       if (!rec || !rec.checkInMs) {
-        return { lateMins: 0, extraMins: 0, madeUpMins: 0, netLateMins: 0, breakMins: 0, excessBreakMins: 0, workedMins: 0 };
+        return { lateMins: 0, extraMins: 0, madeUpMins: 0, netLateMins: 0, overtimeMins: 0, breakMins: 0, excessBreakMins: 0, workedMins: 0 };
       }
       const inParts = getBSTParts(rec.checkInMs);
       const shiftStartMins = hmToMins(emp.shiftStart || '10:00');
@@ -946,16 +1002,22 @@
       let extraMins = 0;
       if (rec.checkOutMs) {
         const outParts = getBSTParts(rec.checkOutMs);
-        extraMins = Math.max(0, Math.round(outParts.minsSinceMidnight - shiftEndMins));
+        // If checked out on a later calendar day, cap at 11:59 PM (23:59) of check-in day
+        const outMinsCapped = (outParts.dateStr !== rec.date)
+          ? OVERTIME_CAP_MINS
+          : Math.min(outParts.minsSinceMidnight, OVERTIME_CAP_MINS);
+        extraMins = Math.max(0, Math.round(outMinsCapped - shiftEndMins));
       }
       const madeUpMins = Math.min(lateMins, extraMins);
       const netLateMins = Math.max(0, lateMins - madeUpMins);
+      // Overtime only counts AFTER filling all late make-up minutes, capped at 11:59 PM BST
+      const overtimeMins = Math.max(0, extraMins - madeUpMins);
 
       const breakMins = Math.round(getSessionBreakMs(rec) / 60000);
       const excessBreakMins = Math.max(0, breakMins - BREAK_MAX_ALLOWANCE_MIN);
       const workedMins = Math.round(getSessionWorkedMs(rec) / 60000);
 
-      return { lateMins, extraMins, madeUpMins, netLateMins, breakMins, excessBreakMins, workedMins };
+      return { lateMins, extraMins, madeUpMins, netLateMins, overtimeMins, breakMins, excessBreakMins, workedMins };
     }
 
     function computeMonthlyReportForEmployee(emp, monthStr) {
@@ -967,12 +1029,13 @@
         .filter(a => a.employeeId === emp.id && (a.date || '').startsWith(monthStr))
         .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-      let totalLate = 0, totalMadeUp = 0, totalNetLate = 0, totalExcessBreak = 0, totalWorkedMins = 0;
+      let totalLate = 0, totalMadeUp = 0, totalNetLate = 0, totalOvertimeMins = 0, totalExcessBreak = 0, totalWorkedMins = 0;
       const detailedLogs = logs.map(rec => {
         const m = computeDailyMetrics(emp, rec);
         totalLate += m.lateMins;
         totalMadeUp += m.madeUpMins;
         totalNetLate += m.netLateMins;
+        totalOvertimeMins += m.overtimeMins;
         totalExcessBreak += m.excessBreakMins;
         totalWorkedMins += m.workedMins;
         return { rec, ...m };
@@ -983,9 +1046,10 @@
       const reqHours = Number(emp.requiredHours) || 9;
       const perMinuteRate = baseSalary / (stdDays * reqHours * 60);
 
+      const overtimePay = Math.round(totalOvertimeMins * perMinuteRate);
       const deduction = Math.round((totalNetLate + totalExcessBreak) * perMinuteRate);
       const totalAdvances = advances.reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
-      const netPayable = Math.max(0, Math.round(baseSalary - deduction - totalAdvances));
+      const netPayable = Math.max(0, Math.round(baseSalary + overtimePay - deduction - totalAdvances));
 
       return {
         emp,
@@ -994,6 +1058,8 @@
         totalLate,
         totalMadeUp,
         totalNetLate,
+        totalOvertimeMins,
+        overtimePay,
         totalExcessBreak,
         totalWorkedMins,
         perMinuteRate,
@@ -1074,7 +1140,7 @@
       lucide.createIcons();
     };
 
-    // ==================== KIOSK RENDERING & ACTIONS ====================
+    // ==================== EMPLOYEE PANEL RENDERING & ACTIONS ====================
     function renderKiosk() {
       const grid = document.getElementById('kiosk-grid');
       const empty = document.getElementById('kiosk-empty');
@@ -1085,17 +1151,20 @@
         empty.classList.remove('hidden');
         document.getElementById('kiosk-count-working').textContent = '0';
         document.getElementById('kiosk-count-break').textContent = '0';
+        document.getElementById('kiosk-names-working').textContent = '';
+        document.getElementById('kiosk-names-break').textContent = '';
         document.getElementById('kiosk-count-total').textContent = '0';
         return;
       }
       empty.classList.add('hidden');
 
-      let workingCount = 0, breakCount = 0;
+      const workingNames = [];
+      const breakNames = [];
       const html = state.employees.map(emp => {
         const rec = getTodayAttendance(emp.id);
         const status = rec ? rec.status : 'not_in';
-        if (status === 'working') workingCount++;
-        if (status === 'on_break') breakCount++;
+        if (status === 'working') workingNames.push(emp.name);
+        if (status === 'on_break') breakNames.push(emp.name);
 
         const badgeMap = {
           not_in: { label: 'Not Checked In', cls: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400' },
@@ -1150,8 +1219,10 @@
       }).join('');
 
       grid.innerHTML = html;
-      document.getElementById('kiosk-count-working').textContent = workingCount;
-      document.getElementById('kiosk-count-break').textContent = breakCount;
+      document.getElementById('kiosk-count-working').textContent = workingNames.length;
+      document.getElementById('kiosk-count-break').textContent = breakNames.length;
+      document.getElementById('kiosk-names-working').textContent = workingNames.length ? `— ${workingNames.join(', ')}` : '';
+      document.getElementById('kiosk-names-break').textContent = breakNames.length ? `— ${breakNames.join(', ')}` : '';
       document.getElementById('kiosk-count-total').textContent = state.employees.length;
       updateLiveTimers();
       lucide.createIcons();
@@ -1214,7 +1285,10 @@
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold mb-2 bg-indigo-100 text-indigo-700';
         badge.textContent = `Checked Out at ${formatTime12FromMs(rec.checkOutMs)}`;
-        note.textContent = 'Today’s shift is complete and saved to the cloud.';
+        const m = computeDailyMetrics(emp, rec);
+        note.textContent = m.overtimeMins > 0
+          ? `Shift complete! Late made-up: ${m.madeUpMins}m • Overtime earned (capped 11:59 PM): ${m.overtimeMins}m.`
+          : 'Today’s shift is complete and saved to the cloud.';
         btns.innerHTML = `<div class="text-center text-sm font-semibold text-slate-500 py-2">See you tomorrow!</div>`;
       }
       updateLiveTimers();
@@ -1558,7 +1632,7 @@
       // Summary Table
       const summaryTbody = document.getElementById('report-summary-tbody');
       if (reports.length === 0) {
-        summaryTbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-slate-400">No employees to report.</td></tr>`;
+        summaryTbody.innerHTML = `<tr><td colspan="12" class="px-4 py-8 text-center text-slate-400">No employees to report.</td></tr>`;
       } else {
         summaryTbody.innerHTML = reports.map(r => `
           <tr class="hover:bg-slate-50/70">
@@ -1568,6 +1642,8 @@
             <td class="px-3 py-3 text-center text-amber-600 font-medium">${r.totalLate}</td>
             <td class="px-3 py-3 text-center text-emerald-600 font-medium">${r.totalMadeUp}</td>
             <td class="px-3 py-3 text-center text-rose-600 font-bold">${r.totalNetLate}</td>
+            <td class="px-3 py-3 text-center text-indigo-600 font-semibold">${r.totalOvertimeMins}</td>
+            <td class="px-3 py-3 text-right text-indigo-700 font-semibold">${formatBDT(r.overtimePay)}</td>
             <td class="px-3 py-3 text-center text-rose-600 font-medium">${r.totalExcessBreak}</td>
             <td class="px-3 py-3 text-right text-rose-600 font-semibold">${formatBDT(r.deduction)}</td>
             <td class="px-3 py-3 text-right text-amber-700 font-semibold">${formatBDT(r.totalAdvances)}</td>
@@ -1604,6 +1680,7 @@
                   <th class="px-3 py-2.5 text-center">Break</th>
                   <th class="px-3 py-2.5 text-center">Late</th>
                   <th class="px-3 py-2.5 text-center">Made-Up</th>
+                  <th class="px-3 py-2.5 text-center">Overtime</th>
                   <th class="px-3 py-2.5 text-center">Excess Brk</th>
                   <th class="px-3 py-2.5 text-center">Worked</th>
                   <th class="px-3 py-2.5 text-right">Status</th>
@@ -1611,7 +1688,7 @@
               </thead>
               <tbody class="divide-y divide-slate-100">
                 ${r.detailedLogs.length === 0
-                  ? `<tr><td colspan="9" class="px-3 py-5 text-center text-slate-400">No attendance logs for ${monthStr}.</td></tr>`
+                  ? `<tr><td colspan="10" class="px-3 py-5 text-center text-slate-400">No attendance logs for ${monthStr}.</td></tr>`
                   : r.detailedLogs.map(l => `
                     <tr>
                       <td class="px-3 py-2.5 font-medium text-slate-700 whitespace-nowrap">${l.rec.date}</td>
@@ -1620,6 +1697,7 @@
                       <td class="px-3 py-2.5 text-center">${l.breakMins}m</td>
                       <td class="px-3 py-2.5 text-center ${l.lateMins > 0 ? 'text-amber-600 font-semibold' : ''}">${l.lateMins}m</td>
                       <td class="px-3 py-2.5 text-center ${l.madeUpMins > 0 ? 'text-emerald-600 font-semibold' : ''}">${l.madeUpMins}m</td>
+                      <td class="px-3 py-2.5 text-center ${l.overtimeMins > 0 ? 'text-indigo-600 font-semibold' : ''}">${l.overtimeMins}m</td>
                       <td class="px-3 py-2.5 text-center ${l.excessBreakMins > 0 ? 'text-rose-600 font-bold' : ''}">${l.excessBreakMins}m</td>
                       <td class="px-3 py-2.5 text-center font-medium">${formatMinutesToHM(l.workedMins)}</td>
                       <td class="px-3 py-2.5 text-right capitalize text-slate-500">${(l.rec.status || '').replace('_', ' ')}</td>
@@ -1639,39 +1717,90 @@
 
     window.exportReportCSV = function() {
       const monthStr = document.getElementById('report-month-input').value || getBSTParts().monthStr;
-      const rows = [['Employee', 'Month', 'Base Salary (BDT)', 'Present Days', 'Late Mins', 'Made-Up Mins', 'Net Late Mins', 'Excess Break Mins', 'Deduction (BDT)', 'Advances (BDT)', 'Net Payable (BDT)']];
+      const rows = [['Employee', 'Month', 'Base Salary (BDT)', 'Present Days', 'Late Mins', 'Made-Up Mins', 'Net Late Mins', 'Overtime Mins', 'Overtime Pay (BDT)', 'Excess Break Mins', 'Deduction (BDT)', 'Advances (BDT)', 'Net Payable (BDT)']];
       state.employees.forEach(emp => {
         const r = computeMonthlyReportForEmployee(emp, monthStr);
-        rows.push([r.emp.name, monthStr, r.baseSalary, r.presentDays, r.totalLate, r.totalMadeUp, r.totalNetLate, r.totalExcessBreak, r.deduction, r.totalAdvances, r.netPayable]);
+        rows.push([r.emp.name, monthStr, r.baseSalary, r.presentDays, r.totalLate, r.totalMadeUp, r.totalNetLate, r.totalOvertimeMins, r.overtimePay, r.totalExcessBreak, r.deduction, r.totalAdvances, r.netPayable]);
       });
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ShopTrack_BD_Report_${monthStr}.csv`;
+      a.download = `Bikers_Empire_Report_${monthStr}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV Report exported!', 'success');
     };
 
     // ==================== ADMIN: SETTINGS & RESET ====================
+    function setShopLogoPreview(dataUrl) {
+      const preview = document.getElementById('set-logo-preview');
+      const removeBtn = document.getElementById('btn-remove-logo');
+      document.getElementById('set-logo-data').value = dataUrl || '';
+      if (dataUrl) {
+        preview.innerHTML = `<img src="${dataUrl}" alt="Shop Logo Preview" class="w-full h-full object-cover" />`;
+        removeBtn.classList.remove('hidden');
+      } else {
+        preview.innerHTML = `<div class="flex flex-col items-center justify-center leading-none"><i data-lucide="bike" class="w-6 h-6 text-amber-400"></i><span class="text-xs font-extrabold tracking-tighter text-white mt-0.5">BE</span></div>`;
+        removeBtn.classList.add('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    window.clearShopLogo = function() {
+      document.getElementById('set-logo-input').value = '';
+      setShopLogoPreview('');
+    };
+
+    window.handleShopLogoUpload = function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const img = new Image();
+        img.onload = function() {
+          const size = 128;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const compressedLogo = canvas.toDataURL('image/jpeg', 0.8);
+          setShopLogoPreview(compressedLogo);
+        };
+        img.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
     function renderSettingsForm() {
-      document.getElementById('set-shop-name').value = state.settings.shopName || 'ShopTrack BD';
+      document.getElementById('set-shop-name').value = state.settings.shopName || "Biker's Empire Employee Track";
       document.getElementById('set-std-days').value = state.settings.standardDays || 30;
       document.getElementById('set-admin-pin').value = '';
+      setShopLogoPreview(state.settings.shopLogo || '');
     }
 
     window.handleSaveSettings = async function(e) {
       e.preventDefault();
       const newPin = document.getElementById('set-admin-pin').value.trim();
+      const shopLogo = document.getElementById('set-logo-data').value || '';
       const updated = {
-        shopName: document.getElementById('set-shop-name').value.trim() || 'ShopTrack BD',
+        shopName: document.getElementById('set-shop-name').value.trim() || "Biker's Empire Employee Track",
+        shopLogo,
         standardDays: Number(document.getElementById('set-std-days').value) || 30,
         adminPin: newPin ? newPin : (state.settings.adminPin || '1234')
       };
       state.settings = updated;
       document.getElementById('header-shop-name').textContent = updated.shopName;
+      try {
+        if (shopLogo) localStorage.setItem('be_shop_logo', shopLogo);
+        else localStorage.removeItem('be_shop_logo');
+      } catch (err) {}
+      applyHeaderLogo(shopLogo);
       showToast('Settings saved!', 'success');
       try { await cloudSet('settings', 'config', updated); } catch (err) { showToast('Sync failed', 'error'); }
     };
@@ -1761,6 +1890,7 @@
     // Boot
     window.addEventListener('load', () => {
       lucide.createIcons();
+      applyHeaderLogo(state.settings.shopLogo || '');
       calibrateInternetTime();
       initCloud();
       updateLiveTimers();
